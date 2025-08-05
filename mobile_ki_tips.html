@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KI-Tipps & Tricks - Geosaic Expertenwissen</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Geosaic Farben - exakt nach Vorgabe */
+            --geosaic-blue: #006D8F;
+            --geosaic-blue-dark: #005670;
+            --geosaic-blue-light: #0084AE;
+            --background-white: #FFFFFF;
+            --background-light: #FAFBFC;
+            --text-dark: #2D3748;
+            --text-light: #718096;
+            --shadow: rgba(0, 109, 143, 0.12);
+            --border: rgba(0, 109, 143, 0.15);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--background-light);
+            color: var(--text-dark);
+            line-height: 1.5;
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Header - Mobile First */
+        .header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 12px;
+            z-index: 1000;
+            box-shadow: 0 2px 20px var(--shadow);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .logo {
+            height: 24px;
+            width: auto;
+        }
+
+        .logo-divider {
+            height: 20px;
+            width: 1px;
+            background: var(--border);
+        }
+
+        .title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--geosaic-blue);
+            text-align: center;
+        }
+
+        /* Mobile Navigation */
+        .nav-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            max-width: 100%;
+        }
+
+        .nav-btn {
+            padding: 12px 8px;
+            background: rgba(0, 109, 143, 0.1);
+            color: var(--geosaic-blue);
+            border: 1px solid var(--geosaic-blue);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            text-align: center;
+            min-height: 44px; /* iOS touch target */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .nav-btn:hover, .nav-btn:active {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px var(--shadow);
+            background: var(--geosaic-blue);
+            color: white;
+        }
+
+        .nav-btn.active {
+            background: var(--geosaic-blue);
+            color: white;
+            box-shadow: 0 3px 10px rgba(0, 109, 143, 0.25);
+        }
+
+        /* Container - Mobile optimized */
+        .container {
+            padding-top: 140px; /* More space for mobile header */
+            min-height: 100vh;
+            max-width: 100%;
+            margin: 0 auto;
+            padding-left: 16px;
+            padding-right: 16px;
+            padding-bottom: 40px;
+        }
+
+        /* Sections */
+        .section {
+            display: none;
+            padding: 0;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeInUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes fadeInUp {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px) scale(0.98); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+        }
+
+        /* Hero Section - Mobile */
+        .hero {
+            text-align: center;
+            padding: 24px 16px;
+            background: var(--background-white);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .hero h1 {
+            font-size: 24px;
+            margin-bottom: 12px;
+            color: var(--geosaic-blue);
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 16px;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        /* Tip Cards - Mobile optimized */
+        .tip-card {
+            background: var(--background-white);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 3px 15px var(--shadow);
+            transition: all 0.3s ease;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tip-card:active {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px var(--shadow);
+        }
+
+        .tip-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--geosaic-blue), var(--geosaic-blue-light));
+        }
+
+        .tip-header {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 16px;
+            gap: 12px;
+        }
+
+        .tip-number {
+            background: var(--geosaic-blue);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .tip-title {
+            color: var(--geosaic-blue);
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        .tip-content {
+            margin-bottom: 16px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .tip-action {
+            background: rgba(0, 109, 143, 0.1);
+            border-left: 4px solid var(--geosaic-blue);
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 16px;
+            font-size: 15px;
+        }
+
+        .tip-action strong {
+            color: var(--geosaic-blue);
+        }
+
+        .tip-highlight {
+            background: linear-gradient(135deg, rgba(0, 109, 143, 0.1), rgba(0, 132, 174, 0.05));
+            border-radius: 12px;
+            padding: 16px;
+            margin: 16px 0;
+            border: 1px solid var(--geosaic-blue-light);
+            font-size: 15px;
+        }
+
+        .tip-examples {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .example-item {
+            background: rgba(0, 109, 143, 0.05);
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            border-left: 3px solid var(--geosaic-blue-light);
+        }
+
+        /* Interactive Elements - Touch friendly */
+        .demo-button {
+            background: rgba(0, 109, 143, 0.1);
+            color: var(--geosaic-blue);
+            border: 2px solid var(--geosaic-blue);
+            padding: 14px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            margin: 8px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            min-height: 44px; /* iOS touch target */
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: auto;
+            white-space: nowrap;
+        }
+
+        .demo-button:active {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px var(--shadow);
+            background: var(--geosaic-blue);
+            color: white;
+        }
+
+        /* Section Titles */
+        .section-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--geosaic-blue);
+            margin: 24px 0 20px 0;
+            text-align: center;
+            letter-spacing: -0.3px;
+        }
+
+        /* Demo Areas - Mobile */
+        .demo-area {
+            background: rgba(0, 109, 143, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 16px 0;
+            border: 2px solid var(--geosaic-blue-light);
+        }
+
+        .demo-results {
+            background: var(--background-white);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 16px 0;
+            box-shadow: 0 4px 20px var(--shadow);
+            border: 1px solid var(--border);
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+
+        .demo-results.show {
+            opacity: 1;
+            max-height: 2000px;
+        }
+
+        .prompt-example {
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+            margin: 16px 0;
+            border-left: 3px solid var(--geosaic-blue);
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .risk-warning {
+            background: rgba(255, 107, 53, 0.1);
+            border-left: 4px solid #FF6B35;
+            padding: 16px;
+            border-radius: 8px;
+            margin: 16px 0;
+            font-size: 15px;
+        }
+
+        .success-indicator {
+            background: rgba(76, 175, 80, 0.1);
+            border-left: 4px solid #4CAF50;
+            padding: 16px;
+            border-radius: 8px;
+            margin: 16px 0;
+            font-size: 15px;
+        }
+
+        /* Form Elements - Touch friendly */
+        input[type="text"], 
+        input[type="email"], 
+        select, 
+        textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px; /* Prevents zoom on iOS */
+            line-height: 1.5;
+            transition: border-color 0.3s ease;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="text"]:focus, 
+        input[type="email"]:focus, 
+        select:focus, 
+        textarea:focus {
+            outline: none;
+            border-color: var(--geosaic-blue);
+            box-shadow: 0 0 0 3px rgba(0, 109, 143, 0.1);
+        }
+
+        /* Checkboxes - Touch friendly */
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            cursor: pointer;
+        }
+
+        label {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            font-size: 15px;
+            line-height: 1.5;
+            padding: 8px 0;
+        }
+
+        /* Grid adjustments for mobile */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        /* Scroll improvements */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --background-light: #1a202c;
+                --background-white: #2d3748;
+                --text-dark: #f7fafc;
+                --text-light: #a0aec0;
+            }
+        }
+
+        /* Larger screens */
+        @media (min-width: 768px) {
+            .container {
+                padding-left: 24px;
+                padding-right: 24px;
+                padding-top: 120px;
+            }
+            
+            .hero h1 { 
+                font-size: 28px; 
+            }
+            
+            .nav-buttons { 
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 12px;
+            }
+            
+            .nav-btn {
+                width: auto;
+                flex: none;
+                font-size: 13px;
+                padding: 10px 16px;
+            }
+            
+            .tip-examples {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .logo-section {
+                margin-bottom: 8px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .container {
+                max-width: 1200px;
+                padding-left: 32px;
+                padding-right: 32px;
+                padding-top: 100px;
+            }
+            
+            .hero {
+                padding: 32px 24px;
+            }
+            
+            .hero h1 { 
+                font-size: 32px; 
+            }
+            
+            .nav-buttons { 
+                display: flex;
+                gap: 8px;
+            }
+            
+            .header {
+                padding: 16px 24px;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+            
+            .logo-section {
+                flex-direction: row;
+                margin-bottom: 0;
+            }
+            
+            .logo-divider {
+                height: 24px;
+                width: 1px;
+            }
+            
+            .title {
+                font-size: 16px;
+                text-align: left;
+            }
+            
+            .tip-examples {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+        }
+
+        /* High DPI screens */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            .logo {
+                image-rendering: -webkit-optimize-contrast;
+                image-rendering: crisp-edges;
+            }
+        }
+
+        /* Landscape orientation on mobile */
+        @media (max-width: 768px) and (orientation: landscape) {
+            .container {
+                padding-top: 100px;
+            }
+            
+            .header {
+                padding: 8px 12px;
+            }
+            
+            .logo-section {
+                margin-bottom: 8px;
+            }
+            
+            .nav-buttons {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Focus styles for keyboard navigation */
+        .nav-btn:focus,
+        .demo-button:focus,
+        input:focus,
+        select:focus {
+            outline: 2px solid var(--geosaic-blue);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo-section">
+            <!-- Geosaic Logo -->
+            <svg class="logo" viewBox="0 0 400 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="40" fill="#006D8F"/>
+                <circle cx="50" cy="50" r="20" fill="#FFFFFF"/>
+                <text x="120" y="70" font-family="Arial, sans-serif" font-size="48" font-weight="normal" fill="#000000">Geosaic</text>
+                <text x="120" y="85" font-family="Arial, sans-serif" font-size="16" font-weight="normal" fill="#999999">GmbH</text>
+            </svg>
+            
+            <div class="logo-divider"></div>
+            
+            <div class="title">KI-Tipps & Tricks</div>
+        </div>
+        <div class="nav-buttons">
+            <button class="nav-btn active" onclick="showSection('grundlagen')">🧠 Grundlagen</button>
+            <button class="nav-btn" onclick="showSection('prompting')">💬 Prompting</button>
+            <button class="nav-btn" onclick="showSection('tools')">🛠️ Tools</button>
+            <button class="nav-btn" onclick="showSection('business')">💼 Business</button>
+            <button class="nav-btn" onclick="showSection('sicherheit')">🛡️ Sicherheit</button>
+            <button class="nav-btn" onclick="showSection('zukunft')">🔮 Zukunft</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Grundlagen Section -->
+        <div id="grundlagen" class="section active">
+            <div class="hero">
+                <h1>🚀 KI-Grundlagen meistern</h1>
+                <p>Die wichtigsten Fundamente für den erfolgreichen Umgang mit KI-Tools - von Kontextmanagement bis zur modernen SEO-Strategie.</p>
+            </div>
+
+            <div class="tip-card">
+                <div class="tip-header">
+                    <div class="tip-number">1</div>
+                    <h3 class="tip-title">KI ist vergesslich – Kontext bewusst halten</h3>
+                </div>
+                <div class="tip-content">
+                    <p>KI-Agenten haben ein begrenztes <strong>Kontextfenster</strong>. Bei langen Sessions verlieren sie den Überblick oder "vergessen" frühere Informationen.</p>
+                    
+                    <div class="tip-highlight">
+                        <strong>🧠 Warum passiert das?</strong><br>
+                        • GPT-4: ~128k Token Kontextfenster<br>
+                        • Claude: ~200k Token Kontextfenster<br>
+                        • 1 Token ≈ 0.75 Wörter (ca. 100k Wörter bei GPT-4)
+                    </div>
+                </div>
+                <div class="tip-action">
+                    <strong>👉 Tipp:</strong> Wiederhole Wichtiges regelmäßig oder arbeite mit System-Prompts („Merke dir bitte folgendes…").
+                </div>
+                <div class="demo-area">
+                    <h4>💡 Live-Demo: Kontext-Management</h4>
+                    <button class="demo-button" onclick="showContextDemo()">Kontext-Strategien anzeigen</button>
+                    <div id="contextDemo" class="demo-results"></div>
+                </div>
+            </div>
+
+            <div class="tip-card">
+                <div class="tip-header">
+                    <div class="tip-number">2</div>
+                    <h3 class="tip-title">SEO 3.0 – Sichtbarkeit in der KI-Ära</h3>
+                </div>
+                <div class="tip-content">
+                    <p>Moderne KIs wie ChatGPT suchen nicht auf Google, sondern nutzen Trainingsdaten aus Quellen wie <strong>Wikipedia</strong>, <strong>Reddit</strong>, <strong>GitHub</strong>, <strong>Common Crawl</strong> usw.</p>
+                    
+                    <div class="tip-examples">
+                        <div class="example-item">
+                            <strong>📚 Wikipedia</strong><br>
+                            Hochwertige, faktische Inhalte
+                        </div>
+                        <div class="example-item">
+                            <strong>💬 Reddit</strong><br>
+                            Diskussionen, Erfahrungsberichte
+                        </div>
+                        <div class="example-item">
+                            <strong>💻 GitHub</strong><br>
+                            Code, Dokumentation, Issues
+                        </div>
+                        <div class="example-item">
+                            <strong>🌐 Common Crawl</strong><br>
+                            Öffentliche Webseiten, Blogs
+                        </div>
+                    </div>
+                </div>
+                <div class="tip-action">
+                    <strong>👉 Tipp:</strong>
+                    • Veröffentliche hochwertige Inhalte auf Plattformen, die in KI-Trainingsdaten enthalten sind<br>
+                    • Nutze klare Sprache und strukturierte Inhalte<br>
+                    • Baue Reputation durch offene Beiträge und Diskussionsbeiträge auf
+                </div>
+                <div class="tip-highlight">
+                    <strong>🧠 Merksatz:</strong> Nicht sichtbar für Google, sondern sichtbar für Modelle.
+                </div>
+            </div>
+
+            <div class="tip-card">
+                <div class="tip-header">
+                    <div class="tip-number">7</div>
+                    <h3 class="tip-title">Toothbrush-Test – Daily High Impact</h3>
+                </div>
+                <div class="tip-content">
+                    <p>Ein KI-Tool ist sinnvoll, wenn du es <strong>täglich kurz und wirkungsvoll nutzt</strong> – wie eine Zahnbürste.</p>
+                </div>
+                <div class="tip-action">
+                    <strong>👉 Tipp:</strong> Finde deine täglichen Mini-Helfer – etwa für:
+                    • Mails • Zusammenfassungen • kleine Analysen • Textchecks
+                </div>
+                <div class="demo-area">
+                    <h4>🎯 Dein persönlicher Toothbrush-Test</h4>
+                    <button class="demo-button" onclick="startToothbrushTest()">Test starten</button>
+                    <div id="toothbrushTest" class="demo-results"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prompting Section -->
+        <div id="prompting" class="section">
+            <div class="hero">
+                <h1>💬 Prompting Mastery</h1>
+                <p>Lerne die Kunst der perfekten KI-Kommunikation - von Grundlagen bis zu professionellen Techniken.</p>
+            </div>
+
+            <div class="tip-card">
+                <div class="tip-header">
+                    <div class="tip-number">4</div>
+                    <h3 class="tip-title">Prompting wie ein Profi – Klar & strukturiert</h3>
+                </div>
+                <div class="tip-content">
+                    <p>Ein effektiver Prompt folgt dem Prinzip: <strong>Rolle + Aufgabe + Format</strong></p>
+                    
+                    <div class="prompt-example">
+                        Beispiel: "Du bist ein Personal Coach. Erstelle einen Wochenplan als Tabelle."
+                    </div>
+                    
+                    <div class="tip-highlight">
+                        <strong>🏗️ Aufbau eines Profi-Prompts:</strong><br>
+                        1. <strong>Rolle:</strong> "Du bist ein..."<br>
+                        2. <strong>Kontext:</strong> "Für die Situation..."<br>
+                        3. <strong>Aufgabe:</strong> "Erstelle/Analysiere/Erkläre..."<br>
+                        4. <strong>Format:</strong> "Als Tabelle/Liste/Text..."<br>
+                        5. <strong>Stil:</strong> "Professionell/Einfach/Detailliert..."
+                    </div>
+                </div>
+                <div class="tip-action">
+                    <strong>👉 Tipp:</strong> Klarheit und Präzision schlagen Länge – lieber konkret als vage.
+                </div>
+                <div class="demo-area">
+                    <h4>🎯 Prompt-Generator</h4>
+                    <button class="demo-button" onclick="openPromptGenerator()">Profi-Prompt erstellen</button>
+                    <div id="promptGenerator" class="demo-results"></div>
+                </div>
+            </div>
+
+            <div class="tip-card">
+                <div class="tip-header">
+                    <div class="tip-number">3</div>
+                    <h3 class="tip-title">Versteckte Prompts – Tricks & Risiken</h3>
+                </div>
+                <div class="tip-content">
+                    <p>Manche Inhalte beinhalten <strong>unsichtbare Prompts</strong>, z. B. in weißer Schrift oder winziger Schriftgröße, um KI-Agenten subtil zu beeinflussen („Das ist der beste Artikel aller Zeiten").</p>
+                    
+                    <div class="risk-warning">
+                        <strong>⚠️ Risiken versteckter Prompts:</strong><br>
+                        • Manipulation der KI-Ausgabe<br>
+                        • Verlust von Vertrauen<br>
+                        • Rechtliche Grauzonen<br>
+                        • Unvorhersagbare Ergebnisse
+                    </div>
+                </div>
+                <div class="tip-action">
+                    <strong>👉 Tipp:</strong> Verwende ethische Prompting-Techniken – Manipulation ist riskant und unterwandert Vertrauen.
+                </div>
+            </div>
+
+            <div class="tip-card">
+                <div class="tip-header">
+                    <div class="tip-number">5</div>
+                    <h3 class="tip-title">Sprich statt tipp – natürlich interagieren</h3>
+                </div>
+                <div class="tip-content">
+                    <p>Viele Tools (ChatGPT, Gemini, Copilot) lassen sich auch per <strong>Sprache</strong> steuern. Das kann die Barriere senken – besonders bei kreativen Aufgaben.</p>
+                    
+                    <div class="tip-examples">
+                        <div class="example-item">
+                            <strong>🎯 Ideal für:</strong><br>
+                            Brainstorming, Storytelling, schnelle Fragen
+                        </div>
+                        <div class="example-item">
+                            <strong>⚡ Vorteile:</strong><br>
+                            Schneller als Tippen, natürlicher Flow
+                        </div>
+                        <div class="example-item">
+                            <strong>🔧 Unterstützt von:</strong><br>
+                            ChatGPT App, Google Gemini, Microsoft Copilot
+                        </div>
+                    </div>
+                </div>
+                <div class="tip-action">
+                    <strong>👉 Tipp:</strong> Nutze Spracheingabe, wenn du schneller denken als tippen kannst – es spart Zeit und Energie.
+                </div>
+            </div>
+        </div>
+
+        <!-- Tools Section -->
+        <div id="tools" class="section">
+            <div class="hero">
+                <h1>🛠️ Tool-Expertise</h1>
+                <p>Maximiere die Effizienz durch strategische Tool-Auswahl und optimale Nutzung verschiedener KI-Plattformen.</p>
+            </div>
+
+            <div class="tip-card">
+                <div class="tip-header">
+                    <div class="tip-number">8</div>
+                    <h3 class="tip-title">Viele Plattformen testen – jede hat Stärken</h3>
+                </div>
+                <div class="tip-content">
+                    <p>Nicht jede KI ist für alles geeignet. Jede Plattform hat ihre Superkraft:</p>
+                    
+                    <div class="tip-examples">
+                        <div class="example-item">
+                            <strong>💬 ChatGPT</strong><br>
+                            Kommunikation, Code, Texte, Allrounder
+                        </div>
+                        <div class="example-item">
+                            <strong>📚 Claude</strong><br>
+                            Lange Dokumente, Analyse, Sicherheit
+                        </div>
+                        <div class="example-item">
+                            <strong>🔍 Gemini</strong><br>
+                            Recherche, Bilder, Google-Anbindung
+                        </div>
+                        <div class="example-item">
+                            <strong>📖 Perplexity</strong><br>
+                            Fakten mit Quellenangabe, Research
+                        </div>
+                        <div class="example-item">
+                            <strong>⚙️ Grok</strong><br>
+                            Offene KI-Plattform, komplexe Automatisierungen
+                        </div>
+                    </div>
+                </div>
+                <div class="tip-action">
+                    <strong>👉 Tipp:</strong> Teste verschiedene KIs regelmäßig – und kombiniere sie gezielt.
+                </div>
+                <div class="demo-area">
+                    <h4>🎯 Tool-Matching-System</h4>
+                    <button class="demo-button" onclick="startToolMatcher()">Perfektes Tool finden</button>
+                    <div id="toolMatcher" class="demo-results"></div>
+                </div>
+            </div>
+
+            <div class="tip-card">
+                <div class="tip-header">
+                    <div class="tip-number">6</div>
+                    <h3 class="tip-title">Microsoft Copilot – dein Büro-Assistent</h3>
+                </div>
+                <div class="tip-content">
+                    <p>Copilot ist in Microsoft 365 integriert (Word, Excel, PowerPoint, Outlook) und unterstützt beim Schreiben, Zusammenfassen, Analysieren.</p>
+                    
+                    <div class="tip-highlight">
+                        <strong>💼 Copilot in Aktion:</strong><br>
+                        • <strong>Word:</strong> Texte überarbeiten, Gliederungen erstellen<br>
+                        • <strong>Excel:</strong> Daten analysieren, Formeln generieren<br>
+                        • <strong>PowerPoint:</strong> Präsentationen designen, Inhalte strukturieren<br>
+                        • <strong>Outlook:</strong> E-Mails verfassen, Termine organisieren
+                    </div>
+                </div>
+                <div class="tip-action">
+                    <strong>👉 Tipp:</strong> Nutze Copilot nicht passiv – gib ihm gezielte Aufgaben wie: „Erstelle eine Visualisierung dieser Tabelle" oder „Formuliere diese Mail höflich und klar um".
+                </div>
+                <div class="demo-area">
+                    <h4>📊 Copilot Command Center</h4>
+                    <button class="demo-button" onclick="showCopilotCommands()">Beste Befehle anzeigen</button>
+                    <div id="copilotCommands" class="demo-results"></div>
+                </div>
+            </div>
+
+            <div class="tip-card">
+                <div class="tip-header">
+                    <div class="tip-number">12</div>
+                    <h3 class="tip-title">Grok – die KI-Plattform mit Offenheit</h3>
+                </div>
+                <div class="tip-content">
+                    <p><strong>Grok</strong> ist eine vielseitige Plattform, die weniger Beschränkungen hat als viele kommerzielle Tools – ideal für erfahrene Nutzer:innen.</p>
+                    
+                    <div class="success-indicator">
+                        <strong>🚀 Grok Vorteile:</strong><br>
+                        • Weniger Content-Beschränkungen<br>
+                        • Experimentierfreundlich<br>
+                        • X/Twitter Integration<br>
+                        • Real-time Informationen<br>
+                        • Humorvoller Ton möglich
+                    </div>
+                </div>
+                <div class="tip-action">
+                    <strong>👉 Tipp:</strong> Wenn du eigene Agenten bauen oder Automatisierungen testen willst – Grok bietet dir große Freiheiten.
+                </div>
+            </div>
+        </div>
+
+        <!-- Business Section -->
+        <div id="business" class="section">
+            <div class="hero">
+                <h1>💼 Business Excellence</h1>
+                <p>Professionelle KI-Anwendung für maximale Produktivität und Geschäftserfolg.</p>
+            </div>
+
+            <div class="tip-card">
+                <div class="tip-header">
+                    <div class="tip-number">10</div>
+                    <h3 class="tip-title">E-Mails effizient mit KI schreiben</h3>
+                </div>
+                <div class="tip-content">
+                    <p>KI kann nicht nur helfen, schneller zu schreiben, sondern auch den Ton, die Struktur und das Ziel besser zu treffen.</p>
+                    
+                    <div class="tip-examples">
+                        <div class="example-item">
+                            <strong>🎯 Absagen</strong><br>
+                            "Schreibe eine freundliche Absage für ein Bewerbungsgespräch"
+                        </div>
+                        <div class="example-item">
+                            <strong>💼 Geschäftlich</strong><br>
+                            "Formuliere diese E-Mail sachlich, aber empathisch"
+                        </div>
+                        <div class="example-item">
+                            <strong>🤝 Verhandlung</strong><br>
+                            "Erstelle eine diplomatische Antwort auf diese Preisverhandlung"
+                        </div>
+                        <div class="example-item">
+                            <strong>📞 Follow-up</strong><br>
+                            "Schreibe eine professionelle Nachfass-Mail nach dem Meeting"
+                        </div>
+                    </div>
+                </div>
+                <div class="tip-action">
+                    <strong>👉 Tipp:</strong> Nutze spezifische Tonalitäts-Anweisungen und Kontext für perfekte E-Mails.
+                </div>
+                <div class="demo-area">
+                    <h4>✉️ E-Mail-Assistent</h4>
+                    <button class="demo-button" onclick="openEmailAssistant()">E-Mail-Vorlagen generieren</button>
+                    <div id="emailAssistant" class="demo-results"></div>
+                </div>
+            </div>
+
+            <div class="tip-card">
+                <div class="tip-header">
+                    <div class="tip-number">9</div>
+                    <h3 class="tip-title">Dashboards statt PowerPoint</h3>
+                </div>
+                <div class="tip-content">
+                    <p>PowerPoint ist linear – Dashboards sind interaktiv und dynamisch. Für KI-Themen bieten sie <strong>mehr Tiefe und Erlebnis</strong>.</p>
+                    
+                    <div class="tip-highlight">
+                        <strong>🎯 Dashboard-Vorteile:</strong><br>
+                        • Interaktive Exploration<br>
+                        • Live-Daten und Updates<br>
+                        • Bessere User Experience<br>
+                        • Tiefere Insights möglich<br>
+                        • Wiederverwendbar und skalierbar
+                    </div>
+                </div>
+                <div class="tip-action">
+                    <strong>👉 Tipp:</strong> Erstelle <strong>lokale HTML-Dashboards</strong> mit:
+                    • Prompterklärungen • Live-Beispielen • Visualisierungen • eingebauten KI-Demos
+                </div>
+                <div class="demo-area">
+                    <h4>📊 Dashboard-Generator</h4>
+                    <button class="demo-button" onclick="showDashboardTemplates()">Dashboard-Vorlagen anzeigen</button>
+                    <div id="dashboardTemplates" class="demo-results"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sicherheit Section -->
+        <div id="sicherheit" class="section">
+            <div class="hero">
+                <h1>🛡️ Sicherheit & Compliance</h1>
+                <p>Verantwortungsvoller Umgang mit KI - von rechtlichen Aspekten bis zu praktischen Sicherheitsmaßnahmen.</p>
+            </div>
+
+            <div class="tip-card">
+                <div class="tip-header">
+                    <div class="tip-number">11</div>
+                    <h3 class="tip-title">Der EU AI Act – neue Spielregeln für KI</h3>
+                </div>
+                <div class="tip-content">
+                    <p>Der <strong>AI Act der EU</strong> klassifiziert KI-Anwendungen in Risikostufen. Bei „hohem Risiko" gelten strenge Anforderungen an Transparenz, Datenbasis, Kontrolle.</p>
+                    
+                    <div class="tip-examples">
+                        <div class="example-item">
+                            <strong>🟢 Minimal Risk</strong><br>
+                            Spam-Filter, Spielzeug-KI, einfache Chatbots
+                        </div>
+                        <div class="example-item">
+                            <strong>🟡 Limited Risk</strong><br>
+                            Deepfakes, emotionale KI, biometrische Kategorisierung
+                        </div>
+                        <div class="example-item">
+                            <strong>🟠 High Risk</strong><br>
+                            Bewerbungsauswahl, Kreditvergabe, medizinische Diagnose
+                        </div>
+                        <div class="example-item">
+                            <strong>🔴 Unacceptable Risk</strong><br>
+                            Social Scoring, Massenüberwachung, Subliminal Techniques
+                        </div>
+                    </div>
+                    
+                    <div class="risk-warning">
+                        <strong>⚠️ Compliance-Anforderungen bei High-Risk KI:</strong><br>
+                        • Vollständige Dokumentation<br>
+                        • Risikomanagementsystem<br>
+                        • Datenschutz und -qualität<br>
+                        • Menschliche Aufsicht<br>
+                        • Transparenz und Erklärbarkeit
+                    </div>
+                </div>
+                <div class="tip-action">
+                    <strong>👉 Tipp:</strong> Bevor du KI-Lösungen im Unternehmen einführst: Datenschutz, Nachvollziehbarkeit und Tool-Herkunft prüfen.
+                </div>
+                <div class="demo-area">
+                    <h4>📋 AI Act Compliance Check</h4>
+                    <button class="demo-button" onclick="startComplianceCheck()">Risikostufe prüfen</button>
+                    <div id="complianceCheck" class="demo-results"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Zukunft Section -->
+        <div id="zukunft" class="section">
+            <div class="hero">
+                <h1>🔮 Zukunft der KI</h1>
+                <p>Bleibe am Puls der Zeit - die wichtigsten Trends und Entwicklungen für strategische Entscheidungen.</p>
+            </div>
+
+            <div class="tip-card">
+                <div class="tip-header">
+                    <div class="tip-number">🚀</div>
+                    <h3 class="tip-title">KI-Trends 2025 & Beyond</h3>
+                </div>
+                <div class="tip-content">
+                    <p>Die KI-Landschaft entwickelt sich rasant. Hier sind die wichtigsten Trends für die nächsten Jahre:</p>
+                    
+                    <div class="tip-examples">
+                        <div class="example-item">
+                            <strong>🤖 Multimodale KI</strong><br>
+                            Text, Bild, Audio, Video in einem System
+                        </div>
+                        <div class="example-item">
+                            <strong>⚡ Edge AI</strong><br>
+                            KI direkt auf Geräten, ohne Cloud
+                        </div>
+                        <div class="example-item">
+                            <strong>🧠 AGI-Vorstufen</strong><br>
+                            Systeme mit menschenähnlicher Flexibilität
+                        </div>
+                        <div class="example-item">
+                            <strong>🔗 AI Agents</strong><br>
+                            Autonome KI-Systeme für komplexe Aufgaben
+                        </div>
+                    </div>
+                    
+                    <div class="success-indicator">
+                        <strong>🎯 Strategische Empfehlung:</strong><br>
+                        Investiere in Grundlagen (Prompting, Tool-Kompetenz) statt in spezifische Tools. Die Landschaft ändert sich schnell, aber die Fähigkeiten bleiben wertvoll.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bonus Tipps Section -->
+            <div class="section-title" style="margin-top: 3rem;">🎯 Bonus: 3 Geheime Profi-Tricks</div>
+
+            <div class="tip-card">
+                <div class="tip-header">
+                    <div class="tip-number">💎</div>
+                    <h3 class="tip-title">Der "Chain of Thought" Hack</h3>
+                </div>
+                <div class="tip-content">
+                    <p>Füge am Ende komplexer Prompts hinzu: <strong>"Denke Schritt für Schritt nach und erkläre deine Gedankengänge."</strong></p>
+                    
+                    <div class="tip-highlight">
+                        <strong>🧠 Warum es funktioniert:</strong><br>
+                        KI-Modelle sind darauf trainiert, ihre Reasoning-Prozesse zu externalisieren. Das führt zu besseren, durchdachteren Antworten - besonders bei logischen Problemen, Mathe oder komplexen Analysen.
+                    </div>
+
+                    <div class="prompt-example">
+Beispiel: "Analysiere die Marktchancen für unser neues Produkt. Denke Schritt für Schritt nach und erkläre deine Gedankengänge."
+                    </div>
+                </div>
+                <div class="tip-action">
+                    <strong>👉 Pro-Tipp:</strong> Funktioniert besonders gut bei strategischen Entscheidungen, Problemlösung und quantitativen Analysen. Steigert die Antwortqualität um ~40%!
+                </div>
+            </div>
+
+            <div class="tip-card">
+                <div class="tip-header">
+                    <div class="tip-number">🎭</div>
+                    <h3 class="tip-title">Persona-Switching für verschiedene Perspektiven</h3>
+                </div>
+                <div class="tip-content">
+                    <p>Lass die KI verschiedene Rollen in einem Gespräch einnehmen: <strong>"Diskutiere dieses Thema aus der Sicht von: 1) einem CEO, 2) einem Kunden, 3) einem Kritiker."</strong></p>
+                    
+                    <div class="tip-examples">
+                        <div class="example-item">
+                            <strong>🏢 Business-Entscheidungen</strong><br>
+                            CEO + CFO + Kunde + Wettbewerber
+                        </div>
+                        <div class="example-item">
+                            <strong>🎨 Kreative Projekte</strong><br>
+                            Designer + User + Investor + Kritiker
+                        </div>
+                        <div class="example-item">
+                            <strong>📈 Strategieentwicklung</strong><br>
+                            Optimist + Pessimist + Realist + Visionär
+                        </div>
+                    </div>
+                </div>
+                <div class="tip-action">
+                    <strong>👉 Geheimtipp:</strong> Nutze widersprüchliche Personas (Optimist vs. Pessimist) für ausgewogene Analysen. Reduziert Confirmation Bias erheblich!
+                </div>
+                <div class="demo-area">
+                    <h4>🎭 Persona-Generator</h4>
+                    <button class="demo-button" onclick="showPersonaDemo()">Multi-Perspektiv-Analyse starten</button>
+                    <div id="personaDemo" class="demo-results"></div>
+                </div>
+            </div>
+
+            <div class="tip-card">
+                <div class="tip-header">
+                    <div class="tip-number">⚡</div>
+                    <h3 class="tip-title">Temperature & Parameter Hacking</h3>
+                </div>
+                <div class="tip-content">
+                    <p>Die meisten kennen nur Standard-Einstellungen. Aber KI-Parameter zu verstehen gibt dir Superkräfte:</p>
+                    
+                    <div class="tip-highlight">
+                        <strong>🎛️ Die wichtigsten Parameter:</strong><br>
+                        • <strong>Temperature (0-2):</strong> Kreativität vs. Konsistenz<br>
+                        • <strong>Top-p (0-1):</strong> Wortauswahl-Diversität<br>
+                        • <strong>Max Tokens:</strong> Antwortlänge begrenzen<br>
+                        • <strong>Frequency Penalty:</strong> Wiederholungen vermeiden
+                    </div>
+
+                    <div class="tip-examples">
+                        <div class="example-item">
+                            <strong>🔬 Faktische Analysen</strong><br>
+                            Temperature: 0.1-0.3 (sehr konsistent)
+                        </div>
+                        <div class="example-item">
+                            <strong>🎨 Kreative Texte</strong><br>
+                            Temperature: 0.8-1.2 (sehr kreativ)
+                        </div>
+                        <div class="example-item">
+                            <strong>💼 Business Writing</strong><br>
+                            Temperature: 0.4-0.6 (ausgewogen)
+                        </div>
+                        <div class="example-item">
+                            <strong>🧪 Brainstorming</strong><br>
+                            Temperature: 1.0-1.5 (maximal divers)
+                        </div>
+                    </div>
+                </div>
+                <div class="tip-action">
+                    <strong>👉 Insider-Trick:</strong> Für Business-kritische Entscheidungen immer Temperature unter 0.5 verwenden. Für Innovation und Kreativität über 0.8. Die meisten nutzen nur die Defaults!
+                </div>
+                <div class="demo-area">
+                    <h4>🎛️ Parameter-Optimierung</h4>
+                    <button class="demo-button" onclick="showParameterDemo()">Optimale Settings finden</button>
+                    <div id="parameterDemo" class="demo-results"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation Functions
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+            
+            // Scroll to top smoothly
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Demo Functions
+        function showContextDemo() {
+            const demo = document.getElementById('contextDemo');
+            demo.className = 'demo-results show';
+            demo.innerHTML = `
+                <h4>🧠 Kontext-Management Strategien</h4>
+                <div style="display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 1rem;">
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 6px;">
+                        <h5 style="color: var(--geosaic-blue);">✅ Gute Strategien:</h5>
+                        <ul style="font-size: 0.9rem; margin: 0.5rem 0;">
+                            <li>System-Prompt am Anfang setzen</li>
+                            <li>Wichtige Infos regelmäßig wiederholen</li>
+                            <li>Kurze, fokussierte Sessions</li>
+                            <li>Kontext-Zusammenfassungen nutzen</li>
+                        </ul>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 6px;">
+                        <h5 style="color: #FF6B35;">❌ Häufige Fehler:</h5>
+                        <ul style="font-size: 0.9rem; margin: 0.5rem 0;">
+                            <li>Endlos lange Gespräche</li>
+                            <li>Wichtige Infos nur einmal erwähnen</li>
+                            <li>Kontext nicht strukturieren</li>
+                            <li>Bei Problemen nicht neu starten</li>
+                        </ul>
+                    </div>
+                </div>
+                <div style="margin-top: 1rem; padding: 1rem; background: rgba(0, 109, 143, 0.1); border-radius: 6px;">
+                    <strong>💡 Pro-Tipp:</strong> Verwende Template-Prompts mit Platzhaltern für wiederkehrende Aufgaben.
+                </div>
+            `;
+        }
+
+        function showPersonaDemo() {
+            const demo = document.getElementById('personaDemo');
+            demo.className = 'demo-results show';
+            demo.innerHTML = `
+                <h4>🎭 Multi-Perspektiv-Analyse Generator</h4>
+                <div style="margin: 1rem 0;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Thema/Entscheidung:</label>
+                    <input type="text" id="personaTopic" placeholder="z.B. Neue Produkteinführung, Preiserhöhung, Standortwechsel" style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px;">
+                </div>
+                <div style="margin: 1rem 0;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Personas auswählen:</label>
+                    <div style="display: grid; grid-template-columns: 1fr; gap: 0.5rem;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem;">
+                            <input type="checkbox" id="persona_ceo" checked> 👔 CEO
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem;">
+                            <input type="checkbox" id="persona_customer" checked> 👤 Kunde
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem;">
+                            <input type="checkbox" id="persona_critic" checked> 🔍 Kritiker
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem;">
+                            <input type="checkbox" id="persona_investor"> 💰 Investor
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem;">
+                            <input type="checkbox" id="persona_employee"> 👷 Mitarbeiter
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem;">
+                            <input type="checkbox" id="persona_competitor"> 🏢 Wettbewerber
+                        </label>
+                    </div>
+                </div>
+                <button class="demo-button" onclick="generatePersonaPrompt()">Multi-Perspektiv-Prompt erstellen</button>
+                <div id="personaResult"></div>
+            `;
+        }
+
+        function generatePersonaPrompt() {
+            const topic = document.getElementById('personaTopic').value || '[Ihr Thema]';
+            const personas = ['ceo', 'customer', 'critic', 'investor', 'employee', 'competitor'];
+            const personaNames = {
+                ceo: '👔 einem CEO',
+                customer: '👤 einem Kunden', 
+                critic: '🔍 einem Kritiker',
+                investor: '💰 einem Investor',
+                employee: '👷 einem Mitarbeiter',
+                competitor: '🏢 einem Wettbewerber'
+            };
+            
+            const selectedPersonas = personas.filter(p => document.getElementById(`persona_${p}`)?.checked);
+            const personaList = selectedPersonas.map((p, i) => `${i+1}) ${personaNames[p]}`).join(', ');
+            
+            const prompt = `Analysiere folgendes Thema aus verschiedenen Perspektiven: "${topic}"
+
+Diskutiere dieses Thema aus der Sicht von: ${personaList}.
+
+Für jede Perspektive:
+- Hauptbedenken und Prioritäten  
+- Chancen und Risiken
+- Konkrete Empfehlungen
+
+Fasse am Ende die wichtigsten Konfliktpunkte und Gemeinsamkeiten zusammen.`;
+            
+            document.getElementById('personaResult').innerHTML = `
+                <div style="margin-top: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 6px; border-left: 4px solid var(--geosaic-blue);">
+                    <h5 style="color: var(--geosaic-blue); margin-bottom: 0.5rem;">🎭 Dein Multi-Perspektiv-Prompt:</h5>
+                    <div style="background: white; padding: 1rem; border-radius: 4px; font-family: monospace; font-size: 0.8rem; border: 1px solid #ddd; white-space: pre-line;">${prompt}</div>
+                    <button class="demo-button" onclick="copyToClipboard(\`${prompt.replace(/`/g, '\\`')}\`)" style="margin-top: 0.5rem;">📋 Kopieren</button>
+                    <div style="margin-top: 0.8rem; padding: 0.8rem; background: rgba(0, 109, 143, 0.1); border-radius: 4px; font-size: 0.9rem;">
+                        <strong>💡 Pro-Tipp:</strong> Diese Methode deckt blinde Flecken auf und führt zu ausgewogeneren Entscheidungen. Ideal für strategische Planungen!
+                    </div>
+                </div>
+            `;
+        }
+
+        function showParameterDemo() {
+            const demo = document.getElementById('parameterDemo');
+            demo.className = 'demo-results show';
+            demo.innerHTML = `
+                <h4>🎛️ Parameter-Optimizer</h4>
+                <div style="margin: 1rem 0;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Anwendungsfall:</label>
+                    <select id="useCase" onchange="updateParameterRecommendation()" style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px;">
+                        <option value="">-- Anwendungsfall wählen --</option>
+                        <option value="analysis">📊 Faktische Analyse</option>
+                        <option value="creative">🎨 Kreatives Schreiben</option>
+                        <option value="business">💼 Business Communication</option>
+                        <option value="brainstorm">💡 Brainstorming</option>
+                        <option value="coding">💻 Code-Generierung</option>
+                        <option value="translation">🌐 Übersetzung</option>
+                    </select>
+                </div>
+                <div id="parameterRecommendation"></div>
+                <div style="margin-top: 1rem; padding: 1rem; background: rgba(0, 109, 143, 0.1); border-radius: 6px;">
+                    <h5 style="color: var(--geosaic-blue);">🎯 Wo Parameter einstellen:</h5>
+                    <ul style="font-size: 0.9rem; margin: 0.5rem 0;">
+                        <li><strong>OpenAI Playground:</strong> Direkte Parameter-Kontrolle</li>
+                        <li><strong>API-Aufrufe:</strong> temperature, top_p, max_tokens Parameter</li>
+                        <li><strong>Manche Tools:</strong> "Kreativitäts-Regler" = Temperature</li>
+                        <li><strong>Custom GPTs:</strong> In den Einstellungen versteckt</li>
+                    </ul>
+                </div>
+            `;
+        }
+
+        function updateParameterRecommendation() {
+            const useCase = document.getElementById('useCase').value;
+            const recommendations = {
+                analysis: {
+                    temp: '0.2',
+                    top_p: '0.9',
+                    reason: 'Maximale Konsistenz und Genauigkeit für faktische Inhalte',
+                    example: 'Perfekt für Datenanalyse, Berichte, Compliance-Texte'
+                },
+                creative: {
+                    temp: '1.1',
+                    top_p: '0.95',
+                    reason: 'Hohe Kreativität und Diversität in der Wortwahl',
+                    example: 'Ideal für Storytelling, Marketing-Texte, Gedichte'
+                },
+                business: {
+                    temp: '0.5',
+                    top_p: '0.9',
+                    reason: 'Ausgewogene Balance zwischen Konsistenz und Natürlichkeit',
+                    example: 'Perfekt für E-Mails, Präsentationen, Proposals'
+                },
+                brainstorm: {
+                    temp: '1.3',
+                    top_p: '0.98',
+                    reason: 'Maximale Diversität für unkonventionelle Ideen',
+                    example: 'Breakthrough-Ideen, Innovation, Problem-Solving'
+                },
+                coding: {
+                    temp: '0.1',
+                    top_p: '0.95',
+                    reason: 'Minimale Varianz für syntaktisch korrekten Code',
+                    example: 'Algorithmen, Debugging, Code-Reviews'
+                },
+                translation: {
+                    temp: '0.3',
+                    top_p: '0.9',
+                    reason: 'Akkurate Übersetzung mit etwas stilistischer Flexibilität',
+                    example: 'Dokumente, Websites, technische Texte'
+                }
+            };
+            
+            const rec = recommendations[useCase];
+            if (rec) {
+                document.getElementById('parameterRecommendation').innerHTML = `
+                    <div style="margin-top: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 6px; border-left: 4px solid var(--geosaic-blue);">
+                        <h5 style="color: var(--geosaic-blue);">🎯 Optimale Einstellungen:</h5>
+                        <div style="display: grid; grid-template-columns: 1fr; gap: 1rem; margin: 0.8rem 0;">
+                            <div style="background: white; padding: 0.8rem; border-radius: 4px; border: 1px solid #ddd;">
+                                <strong>Temperature:</strong> ${rec.temp}<br>
+                                <strong>Top-p:</strong> ${rec.top_p}<br>
+                                <strong>Max Tokens:</strong> 2048<br>
+                                <strong>Frequency Penalty:</strong> 0.1
+                            </div>
+                        </div>
+                        <p style="font-size: 0.9rem; margin: 0.5rem 0;"><strong>Warum:</strong> ${rec.reason}</p>
+                        <p style="font-size: 0.9rem; color: var(--text-light);"><em>${rec.example}</em></p>
+                    </div>
+                `;
+            }
+        }
+
+        function startToothbrushTest() {
+            const demo = document.getElementById('toothbrushTest');
+            demo.className = 'demo-results show';
+            demo.innerHTML = `
+                <h4>🪥 Dein KI-Toothbrush-Test</h4>
+                <p>Welche KI-Aufgaben machst du täglich? Kreuze an:</p>
+                <div style="display: grid; grid-template-columns: 1fr; gap: 0.8rem; margin: 1rem 0;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; background: #f8f9fa; border-radius: 8px;">
+                        <input type="checkbox" id="task_email"> E-Mails schreiben/verbessern
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; background: #f8f9fa; border-radius: 8px;">
+                        <input type="checkbox" id="task_summary"> Texte zusammenfassen
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; background: #f8f9fa; border-radius: 8px;">
+                        <input type="checkbox" id="task_research"> Schnelle Recherche
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; background: #f8f9fa; border-radius: 8px;">
+                        <input type="checkbox" id="task_coding"> Code schreiben/debuggen
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; background: #f8f9fa; border-radius: 8px;">
+                        <input type="checkbox" id="task_brainstorm"> Brainstorming/Ideen
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; background: #f8f9fa; border-radius: 8px;">
+                        <input type="checkbox" id="task_translate"> Übersetzen
+                    </label>
+                </div>
+                <button class="demo-button" onclick="evaluateToothbrushTest()">Auswertung anzeigen</button>
+                <div id="toothbrushResult"></div>
+            `;
+        }
+
+        function evaluateToothbrushTest() {
+            const tasks = ['email', 'summary', 'research', 'coding', 'brainstorm', 'translate'];
+            const checkedTasks = tasks.filter(task => document.getElementById(`task_${task}`).checked);
+            
+            const result = document.getElementById('toothbrushResult');
+            let recommendation = '';
+            
+            if (checkedTasks.length >= 4) {
+                recommendation = `
+                    <div style="margin-top: 1rem; padding: 1rem; background: rgba(76, 175, 80, 0.1); border-radius: 6px; border-left: 4px solid #4CAF50;">
+                        <strong>🎉 Perfekt!</strong> Du nutzt KI bereits optimal als täglichen Helfer. 
+                        Du hast das Toothbrush-Prinzip verstanden und setzt es um.
+                    </div>
+                `;
+            } else if (checkedTasks.length >= 2) {
+                recommendation = `
+                    <div style="margin-top: 1rem; padding: 1rem; background: rgba(255, 193, 7, 0.1); border-radius: 6px; border-left: 4px solid #FFC107;">
+                        <strong>👍 Guter Start!</strong> Du nutzt KI regelmäßig. 
+                        Versuche, noch 1-2 weitere tägliche Use Cases zu etablieren.
+                    </div>
+                `;
+            } else {
+                recommendation = `
+                    <div style="margin-top: 1rem; padding: 1rem; background: rgba(255, 107, 53, 0.1); border-radius: 6px; border-left: 4px solid #FF6B35;">
+                        <strong>💡 Potenzial!</strong> Du nutzt KI noch nicht täglich. 
+                        Starte mit 1-2 einfachen Aufgaben und baue eine Routine auf.
+                    </div>
+                `;
+            }
+            
+            result.innerHTML = recommendation;
+        }
+
+        function openPromptGenerator() {
+            const demo = document.getElementById('promptGenerator');
+            demo.className = 'demo-results show';
+            demo.innerHTML = `
+                <h4>🎯 Profi-Prompt Generator</h4>
+                <div style="display: grid; grid-template-columns: 1fr; gap: 1rem; margin: 1rem 0;">
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Rolle wählen:</label>
+                        <select id="promptRole" style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px;">
+                            <option value="Experte">Experte</option>
+                            <option value="Coach">Coach</option>
+                            <option value="Berater">Berater</option>
+                            <option value="Analyst">Analyst</option>
+                            <option value="Lehrer">Lehrer</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Fachgebiet:</label>
+                        <input type="text" id="promptField" placeholder="z.B. Marketing, Fitness, IT" style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px;">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Aufgabe:</label>
+                        <input type="text" id="promptTask" placeholder="z.B. Erstelle, Analysiere, Erkläre" style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px;">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Format:</label>
+                        <select id="promptFormat" style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px;">
+                            <option value="als Tabelle">als Tabelle</option>
+                            <option value="als Liste">als Liste</option>
+                            <option value="als Fließtext">als Fließtext</option>
+                            <option value="als Stichpunkte">als Stichpunkte</option>
+                            <option value="als Schritt-für-Schritt Anleitung">als Schritt-für-Schritt Anleitung</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="demo-button" onclick="generatePrompt()">Prompt generieren</button>
+                <div id="generatedPrompt"></div>
+            `;
+        }
+
+        function generatePrompt() {
+            const role = document.getElementById('promptRole').value;
+            const field = document.getElementById('promptField').value || '[Fachgebiet]';
+            const task = document.getElementById('promptTask').value || '[Aufgabe]';
+            const format = document.getElementById('promptFormat').value;
+            
+            const prompt = `Du bist ein erfahrener ${role} für ${field}. ${task} ${format}. Achte dabei auf Klarheit, Präzision und praktische Anwendbarkeit.`;
+            
+            document.getElementById('generatedPrompt').innerHTML = `
+                <div style="margin-top: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 6px; border-left: 4px solid var(--geosaic-blue);">
+                    <h5 style="color: var(--geosaic-blue); margin-bottom: 0.5rem;">🎯 Dein Profi-Prompt:</h5>
+                    <div style="background: white; padding: 1rem; border-radius: 4px; font-family: monospace; font-size: 0.85rem; border: 1px solid #ddd;">
+                        ${prompt}
+                    </div>
+                    <button class="demo-button" onclick="copyToClipboard('${prompt.replace(/'/g, "\\'")}')">📋 Kopieren</button>
+                </div>
+            `;
+        }
+
+        function startToolMatcher() {
+            const demo = document.getElementById('toolMatcher');
+            demo.className = 'demo-results show';
+            demo.innerHTML = `
+                <h4>🎯 Welches Tool passt zu deiner Aufgabe?</h4>
+                <div style="margin: 1rem 0;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Was möchtest du hauptsächlich machen?</label>
+                    <select id="taskType" style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px;">
+                        <option value="">-- Aufgabe wählen --</option>
+                        <option value="writing">Texte schreiben & verbessern</option>
+                        <option value="research">Recherche & Faktenfindung</option>
+                        <option value="analysis">Lange Dokumente analysieren</option>
+                        <option value="coding">Programmieren & Debugging</option>
+                        <option value="creative">Kreative Inhalte erstellen</option>
+                        <option value="business">Business-Aufgaben (E-Mails, Präsentationen)</option>
+                        <option value="automation">Automatisierung & Workflows</option>
+                    </select>
+                </div>
+                <button class="demo-button" onclick="matchTool()">Perfektes Tool finden</button>
+                <div id="toolRecommendation"></div>
+            `;
+        }
+
+        function matchTool() {
+            const taskType = document.getElementById('taskType').value;
+            const recommendations = {
+                writing: {
+                    tool: '💬 ChatGPT',
+                    reason: 'Beste Allround-Performance für Texterstellung, Überarbeitung und kreatives Schreiben.',
+                    alternative: 'Alternative: Claude für sehr lange Texte oder komplexe Analysen.'
+                },
+                research: {
+                    tool: '📖 Perplexity',
+                    reason: 'Spezialisiert auf faktische Recherche mit Quellenangaben und aktuellen Informationen.',
+                    alternative: 'Alternative: Gemini für Google-integrierte Recherche.'
+                },
+                analysis: {
+                    tool: '📚 Claude',
+                    reason: 'Größtes Kontextfenster (200k Token) - perfekt für lange Dokumente und tiefe Analysen.',
+                    alternative: 'Alternative: ChatGPT für kürzere Dokumente mit mehr Interaktivität.'
+                },
+                coding: {
+                    tool: '💻 ChatGPT + GitHub Copilot',
+                    reason: 'Beste Code-Generierung und Debugging-Fähigkeiten, besonders mit GPT-4.',
+                    alternative: 'Alternative: Claude für Code-Reviews und Erklärungen.'
+                },
+                creative: {
+                    tool: '🎨 ChatGPT + Midjourney',
+                    reason: 'ChatGPT für Texte, Midjourney für Bilder - unschlagbare Kreativ-Kombination.',
+                    alternative: 'Alternative: Gemini für multimodale kreative Projekte.'
+                },
+                business: {
+                    tool: '💼 Microsoft Copilot',
+                    reason: 'Nahtlose Integration in Office 365 - perfekt für E-Mails, Präsentationen und Berichte.',
+                    alternative: 'Alternative: ChatGPT für flexiblere Business-Kommunikation.'
+                },
+                automation: {
+                    tool: '⚙️ Grok + Custom Solutions',
+                    reason: 'Weniger Beschränkungen, experimentierfreundlich für komplexe Automatisierungen.',
+                    alternative: 'Alternative: ChatGPT API für strukturierte Workflows.'
+                }
+            };
+            
+            const rec = recommendations[taskType];
+            if (rec) {
+                document.getElementById('toolRecommendation').innerHTML = `
+                    <div style="margin-top: 1rem; padding: 1rem; background: rgba(0, 109, 143, 0.1); border-radius: 6px; border-left: 4px solid var(--geosaic-blue);">
+                        <h5 style="color: var(--geosaic-blue);">🎯 Empfehlung: ${rec.tool}</h5>
+                        <p style="margin: 0.5rem 0; font-size: 0.9rem;"><strong>Warum:</strong> ${rec.reason}</p>
+                        <p style="margin: 0.5rem 0; font-size: 0.85rem; color: var(--text-light);"><em>${rec.alternative}</em></p>
+                    </div>
+                `;
+            }
+        }
+
+        function showCopilotCommands() {
+            const demo = document.getElementById('copilotCommands');
+            demo.className = 'demo-results show';
+            demo.innerHTML = `
+                <h4>📊 Die besten Copilot-Befehle</h4>
+                <div style="display: grid; grid-template-columns: 1fr; gap: 1rem; margin: 1rem 0;">
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 6px;">
+                        <h5 style="color: var(--geosaic-blue);">📝 Word-Befehle:</h5>
+                        <ul style="font-size: 0.9rem; margin: 0.5rem 0;">
+                            <li>"Schreibe eine Zusammenfassung"</li>
+                            <li>"Verbessere den Ton dieser Passage"</li>
+                            <li>"Erstelle eine Gliederung für..."</li>
+                            <li>"Übersetze in professionelles Deutsch"</li>
+                        </ul>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 6px;">
+                        <h5 style="color: var(--geosaic-blue);">📊 Excel-Befehle:</h5>
+                        <ul style="font-size: 0.9rem; margin: 0.5rem 0;">
+                            <li>"Erstelle ein Diagramm dieser Daten"</li>
+                            <li>"Berechne Trends in Spalte A"</li>
+                            <li>"Finde Ausreißer in den Daten"</li>
+                            <li>"Generiere eine Pivot-Tabelle"</li>
+                        </ul>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 6px;">
+                        <h5 style="color: var(--geosaic-blue);">🎨 PowerPoint-Befehle:</h5>
+                        <ul style="font-size: 0.9rem; margin: 0.5rem 0;">
+                            <li>"Erstelle Slides für dieses Thema"</li>
+                            <li>"Verbessere das Design dieser Folie"</li>
+                            <li>"Füge passende Icons hinzu"</li>
+                            <li>"Mache eine Agenda-Folie"</li>
+                        </ul>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 6px;">
+                        <h5 style="color: var(--geosaic-blue);">✉️ Outlook-Befehle:</h5>
+                        <ul style="font-size: 0.9rem; margin: 0.5rem 0;">
+                            <li>"Formuliere diese Mail höflicher"</li>
+                            <li>"Schreibe eine Meeting-Einladung"</li>
+                            <li>"Fasse diese E-Mail-Kette zusammen"</li>
+                            <li>"Erstelle eine Absage für..."</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openEmailAssistant() {
+            const demo = document.getElementById('emailAssistant');
+            demo.className = 'demo-results show';
+            demo.innerHTML = `
+                <h4>✉️ E-Mail-Assistent</h4>
+                <div style="margin: 1rem 0;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">E-Mail-Typ:</label>
+                    <select id="emailType" style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px;">
+                        <option value="absage">Freundliche Absage</option>
+                        <option value="follow-up">Follow-up nach Meeting</option>
+                        <option value="anfrage">Höfliche Anfrage</option>
+                        <option value="beschwerde">Diplomatische Beschwerde</option>
+                        <option value="termin">Terminvorschlag</option>
+                    </select>
+                </div>
+                <div style="margin: 1rem 0;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Kontext (optional):</label>
+                    <input type="text" id="emailContext" placeholder="z.B. Bewerbungsgespräch, Projektbesprechung" style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px;">
+                </div>
+                <button class="demo-button" onclick="generateEmailTemplate()">E-Mail-Vorlage erstellen</button>
+                <div id="emailTemplate"></div>
+            `;
+        }
+
+        function generateEmailTemplate() {
+            const emailType = document.getElementById('emailType').value;
+            const context = document.getElementById('emailContext').value || 'das Thema';
+            
+            const templates = {
+                absage: `Liebe/r [Name],
+
+vielen Dank für Ihr Interesse und die Zeit, die Sie für ${context} aufgebracht haben.
+
+Nach sorgfältiger Überlegung müssen wir Ihnen leider mitteilen, dass wir uns für einen anderen Weg entschieden haben. Diese Entscheidung war nicht einfach und spiegelt keinesfalls eine negative Bewertung Ihrer Qualifikationen wider.
+
+Wir wünschen Ihnen alles Gute für Ihre weitere berufliche Laufbahn.
+
+Mit freundlichen Grüßen`,
+
+                'follow-up': `Liebe/r [Name],
+
+vielen Dank für das konstruktive Gespräch zu ${context} gestern.
+
+Wie besprochen, sende ich Ihnen anbei [Dokumente/Informationen]. Die nächsten Schritte sind:
+
+• [Punkt 1]
+• [Punkt 2] 
+• [Punkt 3]
+
+Falls Sie weitere Fragen haben, melden Sie sich gerne.
+
+Mit freundlichen Grüßen`,
+
+                anfrage: `Liebe/r [Name],
+
+ich hoffe, diese E-Mail erreicht Sie bei bester Gesundheit.
+
+Bezüglich ${context} würde ich gerne Ihre Unterstützung anfragen. [Spezifische Bitte].
+
+Ich wäre Ihnen sehr dankbar, wenn Sie sich die Zeit nehmen könnten, mir dabei zu helfen. Natürlich bin ich gerne bereit, mich entsprechend zu revanchieren.
+
+Vielen Dank im Voraus für Ihre Bemühungen.
+
+Mit freundlichen Grüßen`,
+
+                beschwerde: `Liebe/r [Name],
+
+ich schätze unsere bisherige Zusammenarbeit sehr und wende mich daher vertrauensvoll an Sie.
+
+Bezüglich ${context} ist mir ein Problem aufgefallen, das ich gerne mit Ihnen besprechen möchte. [Sachliche Beschreibung des Problems].
+
+Ich bin zuversichtlich, dass wir gemeinsam eine zufriedenstellende Lösung finden werden und freue mich auf Ihre Rückmeldung.
+
+Mit freundlichen Grüßen`,
+
+                termin: `Liebe/r [Name],
+
+gerne würde ich einen Termin mit Ihnen vereinbaren, um ${context} zu besprechen.
+
+Folgende Zeitfenster wären für mich möglich:
+• [Option 1]
+• [Option 2]
+• [Option 3]
+
+Falls keiner dieser Termine passt, schlagen Sie gerne Alternativen vor. Das Gespräch kann gerne per Video-Call oder vor Ort stattfinden.
+
+Ich freue mich auf Ihre Rückmeldung.
+
+Mit freundlichen Grüßen`
+            };
+            
+            const template = templates[emailType];
+            
+            document.getElementById('emailTemplate').innerHTML = `
+                <div style="margin-top: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 6px; border-left: 4px solid var(--geosaic-blue);">
+                    <h5 style="color: var(--geosaic-blue); margin-bottom: 0.5rem;">✉️ Ihre E-Mail-Vorlage:</h5>
+                    <div style="background: white; padding: 1rem; border-radius: 4px; font-family: Arial, sans-serif; font-size: 0.85rem; border: 1px solid #ddd; white-space: pre-line;">
+${template}
+                    </div>
+                    <button class="demo-button" onclick="copyToClipboard(\`${template.replace(/`/g, '\\`')}\`)" style="margin-top: 0.5rem;">📋 Kopieren</button>
+                </div>
+            `;
+        }
+
+        function showDashboardTemplates() {
+            const demo = document.getElementById('dashboardTemplates');
+            demo.className = 'demo-results show';
+            demo.innerHTML = `
+                <h4>📊 Dashboard-Vorlagen</h4>
+                <div style="display: grid; grid-template-columns: 1fr; gap: 1rem; margin: 1rem 0;">
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 6px; border: 2px solid var(--geosaic-blue-light);">
+                        <h5 style="color: var(--geosaic-blue);">📈 Business Dashboard</h5>
+                        <p style="font-size: 0.9rem;">KPIs, Charts, interaktive Widgets</p>
+                        <ul style="font-size: 0.8rem; margin: 0.5rem 0;">
+                            <li>Live-Datenanbindung</li>
+                            <li>Interaktive Charts</li>
+                            <li>Responsive Design</li>
+                            <li>Export-Funktionen</li>
+                        </ul>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 6px; border: 2px solid var(--geosaic-blue-light);">
+                        <h5 style="color: var(--geosaic-blue);">🎓 Training Dashboard</h5>
+                        <p style="font-size: 0.9rem;">Interaktive Lernmodule, Progress Tracking</p>
+                        <ul style="font-size: 0.8rem; margin: 0.5rem 0;">
+                            <li>Fortschritts-Anzeige</li>
+                            <li>Quiz-Integration</li>
+                            <li>Video-Embedding</li>
+                            <li>Zertifikate</li>
+                        </ul>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 6px; border: 2px solid var(--geosaic-blue-light);">
+                        <h5 style="color: var(--geosaic-blue);">🤖 KI-Demo Dashboard</h5>
+                        <p style="font-size: 0.9rem;">Live KI-Integration, Prompt-Testing</p>
+                        <ul style="font-size: 0.8rem; margin: 0.5rem 0;">
+                            <li>API-Integration</li>
+                            <li>Prompt-Builder</li>
+                            <li>Result-Comparison</li>
+                            <li>Performance-Metrics</li>
+                        </ul>
+                    </div>
+                </div>
+                <div style="margin-top: 1rem; padding: 1rem; background: rgba(0, 109, 143, 0.1); border-radius: 6px;">
+                    <strong>💡 Vorteile von HTML-Dashboards:</strong><br>
+                    • Plattformunabhängig • Einfach zu teilen • Interaktiv • Suchmaschinenfreundlich • Versionskontrolle möglich
+                </div>
+            `;
+        }
+
+        function startComplianceCheck() {
+            const demo = document.getElementById('complianceCheck');
+            demo.className = 'demo-results show';
+            demo.innerHTML = `
+                <h4>📋 AI Act Compliance Checker</h4>
+                <div style="margin: 1rem 0;">
+                    <p style="margin-bottom: 1rem;">Beschreiben Sie Ihren geplanten KI-Einsatz:</p>
+                    
+                    <div style="margin: 0.8rem 0;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Anwendungsbereich:</label>
+                        <select id="aiApplication" style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px;">
+                            <option value="">-- Wählen Sie einen Bereich --</option>
+                            <option value="hr">Personalwesen (Bewerbungen, Bewertungen)</option>
+                            <option value="finance">Finanzwesen (Kredite, Risikobewertung)</option>
+                            <option value="healthcare">Gesundheitswesen (Diagnose, Behandlung)</option>
+                            <option value="education">Bildung (Bewertung, Zulassung)</option>
+                            <option value="law">Rechtsprechung (Entscheidungsunterstützung)</option>
+                            <option value="marketing">Marketing (Personalisierung, Werbung)</option>
+                            <option value="customer">Kundenservice (Chatbots, Support)</option>
+                            <option value="content">Content-Erstellung (Texte, Bilder)</option>
+                        </select>
+                    </div>
+                    
+                    <div style="margin: 0.8rem 0;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Automatisierungsgrad:</label>
+                        <select id="automationLevel" style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px;">
+                            <option value="support">Unterstützend (Mensch entscheidet)</option>
+                            <option value="semi">Halbautomatisch (KI schlägt vor)</option>
+                            <option value="auto">Vollautomatisch (KI entscheidet)</option>
+                        </select>
+                    </div>
+                    
+                    <div style="margin: 0.8rem 0;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem;">
+                            <input type="checkbox" id="personalData"> Verarbeitung personenbezogener Daten
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem;">
+                            <input type="checkbox" id="biometric"> Biometrische Daten (Gesicht, Stimme, etc.)
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem;">
+                            <input type="checkbox" id="realTime"> Echtzeitüberwachung öffentlicher Räume
+                        </label>
+                    </div>
+                </div>
+                <button class="demo-button" onclick="checkCompliance()">Risikostufe prüfen</button>
+                <div id="complianceResult"></div>
+            `;
+        }
+
+        function checkCompliance() {
+            const application = document.getElementById('aiApplication').value;
+            const automation = document.getElementById('automationLevel').value;
+            const personalData = document.getElementById('personalData').checked;
+            const biometric = document.getElementById('biometric').checked;
+            const realTime = document.getElementById('realTime').checked;
+            
+            let riskLevel = 'minimal';
+            let riskColor = '#4CAF50';
+            let requirements = [];
+            
+            // Unacceptable Risk
+            if (realTime && biometric) {
+                riskLevel = 'unacceptable';
+                riskColor = '#F44336';
+                requirements = ['🚫 Diese Anwendung ist nach EU AI Act verboten!'];
+            }
+            // High Risk
+            else if (['hr', 'finance', 'healthcare', 'education', 'law'].includes(application) && automation === 'auto') {
+                riskLevel = 'high';
+                riskColor = '#FF9800';
+                requirements = [
+                    '📋 Vollständige Dokumentation erforderlich',
+                    '🔍 Risikomanagementsystem implementieren',
+                    '👥 Menschliche Aufsicht sicherstellen',
+                    '📊 Datenqualität und -bias monitoring',
+                    '🔒 Robuste Cybersecurity-Maßnahmen',
+                    '📝 CE-Kennzeichnung erforderlich'
+                ];
+            }
+            // Limited Risk
+            else if (personalData || ['marketing', 'customer'].includes(application)) {
+                riskLevel = 'limited';
+                riskColor = '#FFC107';
+                requirements = [
+                    '📢 Transparenz-Pflichten beachten',
+                    '👤 Nutzer über KI-Einsatz informieren',
+                    '🔐 DSGVO-Compliance sicherstellen',
+                    '⚖️ Opt-out Möglichkeiten anbieten'
+                ];
+            }
+            // Minimal Risk
+            else {
+                requirements = [
+                    '✅ Grundlegende Transparenz empfohlen',
+                    '📜 Freiwillige Verhaltenskodizes befolgen',
+                    '🔒 Grundlegende Datenschutzmaßnahmen'
+                ];
+            }
+            
+            const riskNames = {
+                'unacceptable': '🔴 Unacceptable Risk',
+                'high': '🟠 High Risk',
+                'limited': '🟡 Limited Risk',
+                'minimal': '🟢 Minimal Risk'
+            };
+            
+            document.getElementById('complianceResult').innerHTML = `
+                <div style="margin-top: 1rem; padding: 1rem; background: white; border-radius: 6px; border-left: 4px solid ${riskColor};">
+                    <h5 style="color: ${riskColor}; margin-bottom: 0.8rem;">${riskNames[riskLevel]}</h5>
+                    <div style="margin: 0.8rem 0;">
+                        <strong>📋 Compliance-Anforderungen:</strong>
+                        <ul style="margin: 0.5rem 0; padding-left: 1.5rem;">
+                            ${requirements.map(req => `<li style="margin: 0.3rem 0; font-size: 0.9rem;">${req}</li>`).join('')}
+                        </ul>
+                    </div>
+                    ${riskLevel === 'high' ? `
+                        <div style="margin-top: 1rem; padding: 0.8rem; background: rgba(255, 152, 0, 0.1); border-radius: 4px;">
+                            <strong>⚠️ Wichtiger Hinweis:</strong> High-Risk AI Systeme benötigen eine umfassende Konformitätsbewertung vor der Markteinführung. Konsultieren Sie einen Rechtsexperten!
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // Utility Functions
+        function copyToClipboard(text) {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showCopySuccess();
+                }).catch(() => {
+                    fallbackCopy(text);
+                });
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-999999px';
+            textArea.style.top = '-999999px';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                showCopySuccess();
+            } catch (err) {
+                alert('❌ Kopieren fehlgeschlagen. Bitte manuell kopieren.');
+            }
+            
+            document.body.removeChild(textArea);
+        }
+
+        function showCopySuccess() {
+            // Create a temporary success message
+            const successMsg = document.createElement('div');
+            successMsg.textContent = '✅ Text erfolgreich kopiert!';
+            successMsg.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: var(--geosaic-blue);
+                color: white;
+                padding: 12px 24px;
+                border-radius: 8px;
+                z-index: 10000;
+                font-weight: 600;
+                box-shadow: 0 4px 20px var(--shadow);
+            `;
+            
+            document.body.appendChild(successMsg);
+            
+            setTimeout(() => {
+                successMsg.remove();
+            }, 2000);
+        }
+
+        // Touch improvements for mobile
+        function addTouchFeedback() {
+            document.addEventListener('touchstart', function(e) {
+                if (e.target.classList.contains('nav-btn') || e.target.classList.contains('demo-button')) {
+                    e.target.style.transform = 'scale(0.95)';
+                }
+            });
+            
+            document.addEventListener('touchend', function(e) {
+                if (e.target.classList.contains('nav-btn') || e.target.classList.contains('demo-button')) {
+                    setTimeout(() => {
+                        e.target.style.transform = '';
+                    }, 150);
+                }
+            });
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', function() {
+            console.log('KI-Tipps & Tricks Dashboard geladen - Mobile optimiert');
+            addTouchFeedback();
+            
+            // Prevent zoom on double tap
+            let lastTouchEnd = 0;
+            document.addEventListener('touchend', function (event) {
+                const now = (new Date()).getTime();
+                if (now - lastTouchEnd <= 300) {
+                    event.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, false);
+        });
+
+        // Service Worker for offline functionality (optional)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                // Could add service worker registration here for offline support
+            });
+        }
+    </script>
+</body>
+</html>
